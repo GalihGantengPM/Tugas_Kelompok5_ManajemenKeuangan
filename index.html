@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Keuangan Pribadi</title>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- NOTIFIKASI TOAST -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- HALAMAN DASHBOARD UTAMA -->
+    <div id="dashboard-wrapper" class="dashboard-wrapper">
+        <!-- Top Navbar -->
+        <header class="navbar">
+            <div class="container navbar-inner">
+                <div class="brand-group">
+                    <div class="brand-icon">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <div>
+                        <span class="brand-name">Manajemen Keuangan</span>
+                    </div>
+                </div>
+                <!-- TAMBAHAN: Tombol Dark Mode & Logout di Navbar -->
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button type="button" id="btn-theme-toggle" onclick="toggleTheme()" class="btn btn-secondary">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                    <button type="button" onclick="logout()" class="btn btn-secondary">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Konten Utama -->
+        <main class="container main-content">
+            <!-- Filter & Tombol Aksi -->
+            <div class="card filter-bar">
+                <div class="filter-group">
+                    <div class="filter-label">
+                        <i class="fa-regular fa-calendar text-indigo"></i>
+                        <span>Periode Laporan:</span>
+                    </div>
+                    <select id="filter-bulan" onchange="renderDashboard()" class="select-control">
+                        <option value="0">Januari</option>
+                        <option value="1">Februari</option>
+                        <option value="2">Maret</option>
+                        <option value="3">April</option>
+                        <option value="4">Mei</option>
+                        <option value="5">Juni</option>
+                        <option value="6">Juli</option>
+                        <option value="7">Agustus</option>
+                        <option value="8">September</option>
+                        <option value="9">Oktober</option>
+                        <option value="10">November</option>
+                        <option value="11">Desember</option>
+                    </select>
+                    <select id="filter-tahun" onchange="renderDashboard()" class="select-control">
+                        <option value="2025">2025</option>
+                        <option value="2026">2026</option>
+                        <option value="2027">2027</option>
+                    </select>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="button" onclick="bukaModalTransaksi()" class="btn btn-primary">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Catat Transaksi</span>
+                    </button>
+                    <button type="button" onclick="bukaModalTabungan()" class="btn btn-secondary">
+                        <i class="fa-solid fa-piggy-bank text-indigo"></i>
+                        <span>Tambah Kantong Tabungan</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Banner Status Tutup Buku -->
+            <div id="closing-status-banner"></div>
+
+            <!-- Ringkasan Angka -->
+            <div class="stats-grid">
+                <div class="card stat-card">
+                    <div>
+                        <span class="stat-label">Total Pemasukan</span>
+                        <h3 id="stat-pemasukan" class="stat-value text-emerald">Rp 0</h3>
+                        <p id="stat-pemasukan-count" class="stat-sub">0 transaksi</p>
+                    </div>
+                    <div class="stat-icon bg-emerald-soft text-emerald">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                    </div>
+                </div>
+
+                <div class="card stat-card">
+                    <div>
+                        <span class="stat-label">Total Pengeluaran</span>
+                        <h3 id="stat-pengeluaran" class="stat-value text-rose">Rp 0</h3>
+                        <p id="stat-pengeluaran-count" class="stat-sub">0 transaksi</p>
+                    </div>
+                    <div class="stat-icon bg-rose-soft text-rose">
+                        <i class="fa-solid fa-arrow-trend-down"></i>
+                    </div>
+                </div>
+
+                <div class="card stat-card">
+                    <div>
+                        <span class="stat-label">Sisa Saldo Bulan Ini</span>
+                        <h3 id="stat-sisa" class="stat-value text-indigo">Rp 0</h3>
+                        <p id="stat-rasio" class="stat-sub">Rasio hemat: 0%</p>
+                    </div>
+                    <div class="stat-icon bg-indigo-soft text-indigo">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grafik -->
+            <div class="charts-grid">
+                <div class="card chart-card">
+                    <div class="card-header-block">
+                        <h3 class="card-title">Tren Arus Kas Tahunan (<span id="chart-year-label">2026</span>)</h3>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="barChartTren"></canvas>
+                    </div>
+                </div>
+
+                <div class="card chart-card">
+                    <div class="card-header-block">
+                        <h3 class="card-title">Pengeluaran per Kategori</h3>
+                    </div>
+                    <div class="canvas-wrapper canvas-center">
+                        <canvas id="doughnutChartKategori"></canvas>
+                        <div id="empty-doughnut-msg" class="empty-state hidden">
+                            <i class="fa-solid fa-chart-pie empty-icon"></i>
+                            Belum ada pengeluaran
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel & Tabungan -->
+            <div class="bottom-grid">
+                <div class="card table-card">
+                    <div class="table-header-bar">
+                        <div>
+                            <h3 class="card-title">Riwayat Transaksi</h3>
+                        </div>
+                        <select id="filter-tipe-transaksi" onchange="renderDashboard()" class="select-control select-sm">
+                            <option value="semua">Semua Tipe</option>
+                            <option value="masuk">Pemasukan Saja</option>
+                            <option value="keluar">Pengeluaran Saja</option>
+                        </select>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Kategori & Ket.</th>
+                                    <th class="text-right">Nominal</th>
+                                    <th class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabel-transaksi-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="side-column">
+                    <div class="card">
+                        <div class="goals-header">
+                            <div>
+                                <h3 class="card-title">Kantong Tabungan</h3>
+                            </div>
+                            <span id="total-tabungan-badge" class="badge-indigo">Total: Rp 0</span>
+                        </div>
+                        <div id="daftar-tabungan-container" class="goals-list"></div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title">Log Alokasi Bulanan</h3>
+                        <div id="riwayat-closing-container" class="closing-logs-list mt-2"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL 1: TRANSAKSI -->
+    <div id="modal-transaksi" class="modal-backdrop hidden">
+        <div class="modal-box fade-in">
+            <div class="modal-header">
+                <h3 class="modal-title">Catat Transaksi Baru</h3>
+                <button type="button" onclick="tutupModal('modal-transaksi')" class="modal-close-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="form-transaksi" class="form-stack">
+                <div class="radio-tabs">
+                    <label class="radio-tab-label">
+                        <input type="radio" name="trx-tipe" value="keluar" checked onchange="updateOpsiKategori()" class="hidden-radio">
+                        <div class="radio-tab-box tab-keluar"><i class="fa-solid fa-minus-circle"></i> Pengeluaran</div>
+                    </label>
+                    <label class="radio-tab-label">
+                        <input type="radio" name="trx-tipe" value="masuk" onchange="updateOpsiKategori()" class="hidden-radio">
+                        <div class="radio-tab-box tab-masuk"><i class="fa-solid fa-plus-circle"></i> Pemasukan</div>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Kategori</label>
+                    <select id="trx-kategori" required class="form-input"></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nominal (Rp)</label>
+                    <input type="number" id="trx-nominal" min="100" step="100" required placeholder="50000" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tanggal Transaksi</label>
+                    <input type="date" id="trx-tanggal" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Keterangan</label>
+                    <input type="text" id="trx-keterangan" required placeholder="Contoh: Makan siang" class="form-input">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="tutupModal('modal-transaksi')" class="btn btn-secondary">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: TABUNGAN -->
+    <div id="modal-tabungan" class="modal-backdrop hidden">
+        <div class="modal-box fade-in">
+            <div class="modal-header">
+                <h3 class="modal-title">Buat Kantong Tabungan</h3>
+                <button type="button" onclick="tutupModal('modal-tabungan')" class="modal-close-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="form-tabungan" class="form-stack">
+                <div class="form-group">
+                    <label class="form-label">Nama Tabungan</label>
+                    <input type="text" id="goal-nama" required placeholder="Contoh: Dana Darurat" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Target Nominal (Rp)</label>
+                    <input type="number" id="goal-target" min="10000" step="1000" required placeholder="10000000" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Saldo Awal</label>
+                    <input type="number" id="goal-awal" min="0" step="1000" value="0" class="form-input">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="tutupModal('modal-tabungan')" class="btn btn-secondary">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: TUTUP BUKU -->
+   <div id="modal-closing" class="modal-backdrop hidden">
+        <div class="modal-box modal-box-lg fade-in">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <div class="modal-icon-emerald"><i class="fa-solid fa-sack-dollar"></i></div>
+                    <div>
+                        <h3 class="modal-title">Tutup Buku & Bagi Alokasi</h3>
+                        <p id="closing-modal-periode" class="card-subtitle">Periode: -</p>
+                    </div>
+                </div>
+                <button type="button" onclick="tutupModal('modal-closing')" class="modal-close-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="split-summary-card">
+                <div class="split-summary-top">
+                    <span class="split-summary-label">Sisa Saldo</span>
+                    <span id="closing-modal-nominal" class="split-summary-total">Rp 0</span>
+                </div>
+                <div class="split-indicators-grid">
+                    <div class="indicator-box">
+                        <span class="indicator-label">Total Dialokasikan</span>
+                        <span id="closing-total-allocated" class="indicator-value">Rp 0</span>
+                    </div>
+                    <div id="closing-unallocated-box" class="indicator-box indicator-warning">
+                        <span class="indicator-label">Belum Terbagi</span>
+                        <span id="closing-unallocated-amount" class="indicator-value">Rp 0</span>
+                    </div>
+                </div>
+                <div class="split-quick-actions">
+                    <div class="quick-btns">
+                        <button type="button" onclick="bagiRataAlokasi()" class="btn-chip-indigo"><i class="fa-solid fa-divide"></i> Bagi Rata</button>
+                        <button type="button" onclick="resetSemuaAlokasi()" class="btn-chip-neutral">Reset 0</button>
+                    </div>
+                </div>
+            </div>
+
+            <form id="form-closing" class="form-stack">
+                <div id="closing-split-goals-list" class="split-goals-list"></div>
+                <div class="rollover-row">
+                    <div class="rollover-info">
+                        <div class="rollover-title"><i class="fa-solid fa-forward-step text-indigo"></i> Rollover Bulan Depan</div>
+                        <span id="closing-rollover-next-label" class="rollover-sub">Pemasukan tanggal 1 bulan berikutnya</span>
+                    </div>
+                    <div class="split-input-group">
+                        <div class="rp-input-wrap">
+                            <span class="rp-prefix">Rp</span>
+                            <input type="number" id="closing-rollover-input" min="0" step="100" value="0" oninput="hitungUlangSplitAlokasi()" class="closing-alloc-input rp-input">
+                        </div>
+                        <button type="button" onclick="isikanSisaKeInput('closing-rollover-input')" class="btn-plus-sisa-indigo">+ Sisa</button>
+                    </div>
+                </div>
+                <div class="alert-warning-box">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>Pastikan sisa belum terbagi = Rp 0 sebelum menutup buku.</span>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="tutupModal('modal-closing')" class="btn btn-secondary">Batal</button>
+                    <button type="submit" id="btn-submit-closing" disabled class="btn btn-emerald">Tutup Buku</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Manajemen Keuangan</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="login-page">
+
+  <div class="login-box card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2>Login Website Manajemen Keuangan</h2>
+      <button type="button" id="btn-theme-login" class="btn btn-secondary" style="padding: 6px 10px;">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+    </div>
+    
+    <form id="login-form">
+      <div class="form-group">
+        <label for="username">Username:</label>
+        <input type="text" id="username" class="form-input" placeholder="Masukkan username (galih)" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password:</label>
+        <input type="password" id="password" class="form-input" placeholder="Masukkan password (123)" required>
+      </div>
+      <div id="error-message" class="error-text hidden"></div>
+      <button type="submit" class="btn-primary-purple" style="width: 100%; margin-top: 10px;">Login</button>
+    </form>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const SESSION_KEY = 'tugas_fin_user';
+      const themeBtn = document.getElementById('btn-theme-login');
+
+      // 1. TAMBAHAN: Dark Mode Toggle di Halaman Login
+      const currentTheme = localStorage.getItem('theme') || 'light';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      themeBtn.innerHTML = currentTheme === 'dark' ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+
+      themeBtn.addEventListener('click', () => {
+        const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        themeBtn.innerHTML = theme === 'dark' ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+      });
+
+      // 2. PERBAIKAN: Proteksi dan Form Login
+      if (localStorage.getItem(SESSION_KEY)) {
+        window.location.href = 'index.html';
+      }
+
+      const loginForm = document.getElementById('login-form');
+      const errorMsg = document.getElementById('error-message');
+
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+
+        if (username === 'galih' && password === '123') {
+          localStorage.setItem(SESSION_KEY, username);
+          window.location.href = 'index.html';
+        } else {
+          errorMsg.textContent = 'Username atau Password salah!';
+          errorMsg.classList.remove('hidden');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
